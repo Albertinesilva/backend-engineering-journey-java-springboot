@@ -1,8 +1,9 @@
 # Documentação do ASJCatalog
 
-Esta pasta reúne a documentação técnica do backend do ASJCatalog. Ela está organizada em quatro partes:
+Esta pasta reúne a documentação técnica do backend do ASJCatalog. Ela está organizada em cinco partes:
 
 - **Guias** (`guides/`): explicam como o projeto funciona e como trabalhar com ele. São o ponto de partida para quem está chegando ao projeto e são mantidos atualizados com o código.
+- **Estudo de DevOps** (`devops/`): material de estudo e consulta do capítulo 06 (Docker, implantação e CI/CD). Explica as ferramentas; o funcionamento do projeto continua nos guias.
 - **Contrato de segurança** (`SECURITY-CONTRACT.md`): referência do comportamento atual de autenticação e autorização. Deve ser consultado antes de qualquer alteração em segurança.
 - **Referências** (`REFERENCES.md`): documentações oficiais e livros usados no projeto, organizados por assunto e ligados aos guias.
 - **Auditorias** (`audits/`): registros das análises feitas no código em datas específicas. Servem como histórico e podem não refletir o código atual.
@@ -13,7 +14,7 @@ O README da raiz do repositório apresenta o capítulo atual do projeto. Esta pa
 
 O ASJCatalog nasceu da base do **DSCatalog**, projeto do curso da DevSuperior. O nome vem das iniciais do autor, **Albert Silva de Jesus**, e o projeto evoluiu de forma independente até se tornar praticamente outro projeto. O frontend também é independente e fica em outro repositório: [asjcatalog-frontend](https://github.com/Albertinesilva/asjcatalog-frontend).
 
-A evolução do backend é contada em capítulos, um por branch, cada um publicado no LinkedIn: [`chapter-01-crud`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-01-crud), [`chapter-02-tests`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-02-tests), [`chapter-03-validation-security`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-03-validation-security), [`chapter-04-domain-orm`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-04-domain-orm) e [`chapter-05-jacoco`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-05-jacoco). Falta um capítulo para encerrar essa evolução: Docker e CI/CD.
+A evolução do backend é contada em capítulos, um por branch, cada um publicado no LinkedIn: [`chapter-01-crud`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-01-crud), [`chapter-02-tests`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-02-tests), [`chapter-03-validation-security`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-03-validation-security), [`chapter-04-domain-orm`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-04-domain-orm) e [`chapter-05-jacoco`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-05-jacoco). O último capítulo, Docker, implantação e CI/CD, está em andamento na branch [`chapter-06-docker-cicd`](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/tree/chapter-06-docker-cicd).
 
 É um projeto open source e sem fins comerciais: um laboratório de aprendizado, uma fonte de consulta para o futuro e um material para ajudar desenvolvedores júnior.
 
@@ -38,6 +39,10 @@ A ordem da tabela é a ordem sugerida de leitura, do primeiro contato com o proj
 | [TESTING](guides/TESTING.md) | Testes de unidade e de integração, como rodá-los, como estão organizados, o padrão de qualidade e a cobertura com JaCoCo. | Disponível |
 | [CONVENTIONS](guides/CONVENTIONS.md) | Convenções de código, de commits, de branches e de numeração de migrations. | Disponível |
 | [DESIGN-DECISIONS](guides/DESIGN-DECISIONS.md) | Principais decisões técnicas: contexto, motivo, alternativas, consequências e trade-offs reconhecidos. | Disponível |
+
+## Estudo de DevOps (capítulo 06)
+
+- [devops/README.md](devops/README.md): material de estudo e consulta sobre Docker, implantação na AWS e CI/CD, com a ordem de estudo, a situação de cada arquivo, os pré-requisitos, o terminal de cada tipo de comando, um glossário e um diário de erros. Cada arquivo termina com a caixa "No ASJCatalog", que liga o assunto ao projeto.
 
 ## Contrato de segurança
 

@@ -31,6 +31,7 @@ Ele é um **mapa**: traz só as regras e os fatos que valem para toda tarefa. Os
 │   ├── REFERENCES.md
 │   ├── SECURITY-CONTRACT.md
 │   ├── guides/*.md             ← guias técnicos
+│   ├── devops/*.md             ← estudo de DevOps do capítulo 06 (Docker, AWS, CI/CD)
 │   ├── audits/*.md             ← registros históricos (não alterar)
 │   └── assets/imgs/
 └── backend/                    ← projeto Maven: comandos Maven aqui
@@ -121,7 +122,7 @@ Ele é um **mapa**: traz só as regras e os fatos que valem para toda tarefa. Os
 | `develop` | Projeto completo e atualizado | Destino de todos os Pull Requests |
 | `main` | Branch padrão e página de entrada (README, CONTRIBUTING, CODE_OF_CONDUCT, modelos em `.github/`) | Não recebe código do projeto até o deploy final |
 
-- Falta um capítulo depois do 05: **Docker e CI/CD**. Não existe capítulo de "Consultas".
+- O capítulo 06, **Docker, implantação e CI/CD**, está em andamento na branch `chapter-06-docker-cicd` (seção 16). É o último capítulo. Não existe capítulo de "Consultas".
 - **Pull Requests de contribuição:** partem da `develop`, voltam para ela e entram por **squash**. Se resolvem uma issue, o número vai no nome da branch (por exemplo, `fix/31-padroniza-mensagens`).
 - **Integração de um capítulo na `develop`:** por Pull Request, com **merge commit** (`gh pr merge --merge`), nunca squash nem rebase. Se houver conflito, use uma branch temporária `integracao/<capitulo>-develop` para não alterar a branch do capítulo.
 
@@ -140,6 +141,7 @@ Ele é um **mapa**: traz só as regras e os fatos que valem para toda tarefa. Os
 11. **Arquivos temporários** (corpos de issue, scripts) ficam fora do repositório e são apagados ao final.
 12. **Nunca exponha segredos** (senhas reais, tokens, valores de variáveis de ambiente) em arquivos, issues ou respostas.
 13. **Mudanças em segurança** seguem a seção 7.
+14. **Nunca crie recursos pagos na nuvem (AWS ou outra) nem publique imagens (Docker Hub ou outro registry) sem pedido explícito.** Ao fim de cada prática na nuvem, lembre o checklist de remoção dos recursos ([09-AWS-CONTA-E-CUSTOS.md](docs/devops/09-AWS-CONTA-E-CUSTOS.md)).
 
 ## 11. Commits (para sugerir)
 
@@ -185,6 +187,7 @@ Ele é um **mapa**: traz só as regras e os fatos que valem para toda tarefa. Os
 | Decisões técnicas e trade-offs | [docs/guides/DESIGN-DECISIONS.md](docs/guides/DESIGN-DECISIONS.md) |
 | Contrato de segurança | [docs/SECURITY-CONTRACT.md](docs/SECURITY-CONTRACT.md) |
 | Referências oficiais e livros | [docs/REFERENCES.md](docs/REFERENCES.md) |
+| Estudo de DevOps (capítulo 06): Docker, AWS e CI/CD, com índice, situação de cada arquivo, glossário e diário de erros | [docs/devops/README.md](docs/devops/README.md) |
 | Histórico de auditorias (não alterar) | [docs/audits/](docs/audits/) |
 | Como contribuir | [CONTRIBUTING.md](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/blob/main/CONTRIBUTING.md) (branch `main`) |
 | Documentação do frontend | [asjcatalog-frontend/docs](https://github.com/Albertinesilva/asjcatalog-frontend/tree/main/docs) |
@@ -207,11 +210,26 @@ Ele é um **mapa**: traz só as regras e os fatos que valem para toda tarefa. Os
 
 ## 16. Estado atual (atualizar a cada etapa)
 
-Atualizado em 06/11/2026.
+Atualizado em 13/12/2026.
 
-- Branch do capítulo: `chapter-05-jacoco`, criada a partir da `develop`, parada em `dc545b6` como registro histórico. **Não reescrever** (sem rebase nem force push): os SHAs citados no README, nos guias e no relatório do Netlify (`48ba709`) dependem dela.
+- **Capítulo 06 em andamento:** branch `chapter-06-docker-cicd`, criada a partir da `develop` em `18ebc59`. Tema: Docker, implantação na AWS e CI/CD. O material de estudo fica em `docs/devops/`, separado dos guias do projeto; o índice e a situação de cada arquivo (concluído, em andamento ou planejado) estão no [docs/devops/README.md](docs/devops/README.md).
+- **Regra do capítulo 06:**
+  - o capítulo segue o ritmo de estudo do autor: primeiro ele pratica e tira as dúvidas; só depois o conteúdo e as mudanças entram no projeto, **um assunto por commit**, com parada para o autor commitar;
+  - o Claude Code não se adianta ao estudo: explica, revisa a prática e só altera arquivos depois do "ok" de cada etapa;
+  - **foco atual: só Docker** (Parte 1). Testcontainers, RDS, AWS, CI/CD e a decisão da #17 ficam para depois: não avançar nesses assuntos, só manter a estrutura pronta em `docs/devops/`;
+  - o projeto usa as práticas atuais; os arquivos não citam fontes de estudo externas. Cada arquivo de `docs/devops/` tem título, objetivo, sumário (ou tópicos previstos), linha de navegação (`⬅️ · 🏠 Índice DevOps · ➡️`) e termina com a caixa **"No ASJCatalog"**;
+  - erros da prática vão para o [DIARIO-DE-ERROS.md](docs/devops/DIARIO-DE-ERROS.md), sem segredos; termos novos vão para o [GLOSSARIO.md](docs/devops/GLOSSARIO.md);
+  - PostgreSQL do projeto: versão principal **15**. As decisões de compose e de outros ambientes são tomadas na etapa de cada um;
+  - correções em `src/main` fora do tema do capítulo continuam virando issue (regra 3 da seção 10).
+- Plano do capítulo 06:
+  - Parte 1: Docker (instalação, fundamentos, comandos, container do PostgreSQL, Dockerfile, volumes, Docker Hub e Docker Compose). **Em andamento.**
+    - Etapa 1: estrutura de `docs/devops/` para todas as partes; conteúdo do que já foi praticado em 01 (Docker Desktop 4.102.0, Engine e CLI 29.10.1, Compose v5.8.1, WSL 2 só com a distribuição `docker-desktop`, dados em `E:\Docker\DockerDesktopWSL`), 02 e 03 (`hello-world` e os primeiros comandos); comando do PostgreSQL 15 explicado em 04, ainda não executado; seção no `docs/HOME.md`; regra do capítulo neste arquivo. **Concluída**, aguardando commit.
+  - Parte 2: implantação manual na AWS. **Planejada.**
+  - Parte 3: CI/CD com GitHub Actions (evolução do `ci.yml` e #35, #19, relatório do JaCoCo publicado, badge de cobertura, imagem no CI e homologação). **Planejada.**
+  - Parte 4: documentação do projeto e README do capítulo. **Planejada.**
+- Capítulo 05: branch `chapter-05-jacoco`, criada a partir da `develop`, parada em `dc545b6` como registro histórico. **Não reescrever** (sem rebase nem force push): os SHAs citados no README, nos guias e no relatório do Netlify (`48ba709`) dependem dela.
 - Capítulo 05 **integrado na `develop`** em 06/11/2026, pelo PR #52 (merge commit `f7703cf`), a partir da branch `integracao/chapter-05-develop` (seção 9). A `integracao/chapter-05-develop` e a cópia `backup/chapter-05-jacoco` (`dc545b6`) já cumpriram o papel e podem ser apagadas quando o autor decidir.
-- Correção da #44 **integrada na `develop`** em 06/11/2026, pelo PR #53 (squash `ad9b5b7`); a branch `fix/44-validacao-preco` foi apagada (veja "Correção da #44", abaixo). Não há branch de trabalho aberta: o próximo trabalho ainda não foi definido.
+- Correção da #44 **integrada na `develop`** em 06/11/2026, pelo PR #53 (squash `ad9b5b7`); a branch `fix/44-validacao-preco` foi apagada (veja "Correção da #44", abaixo).
 - **Regra do capítulo 05: encerrada** com a integração pelo PR #52. Ela proibia correções de bugs e melhorias até o fim dos estudos de JaCoCo (regra 3 da seção 10), com exceção da infraestrutura de testes, como a #20. A partir de agora, correções em `src/main` são permitidas, começando pela #44.
 - Plano do capítulo 05:
   - Etapa 1: JaCoCo 0.8.15 com relatórios de unidade, integração e consolidado, e exclusões. **Concluída** (`b1cb5cf`). Depois do item 11 da Etapa 3b, o `sessionId` passou a ser fixo (`asjcatalog-unit` no `prepare-agent` e `asjcatalog-it` no `prepare-agent-integration`), para que a página Sessions dos relatórios não mostre o nome da máquina.
