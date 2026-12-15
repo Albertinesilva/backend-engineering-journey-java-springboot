@@ -26,7 +26,29 @@ Copie o bloco abaixo para o fim da seção "Registros", do mais antigo para o ma
 
 ## Registros
 
-Nenhum erro registrado até agora.
+### 2026-12-15 · `docker rmi` com o começo do ID: "No such image"
+
+| Campo | Registro |
+| --- | --- |
+| Data | 2026-12-15 |
+| O que eu fazia | Remover uma imagem pelo começo do ID, como se faz com containers |
+| Comando | `docker rmi aab` |
+| Erro exato | `No such image: aab:latest` |
+| Causa | `aab` também é um nome válido de imagem. O Docker leu o argumento como **nome** e, como nenhuma tag foi informada, completou com `latest`: procurou a imagem `aab:latest`, que não existe. Neste ambiente (Docker Engine 29, com o armazenamento de imagens do containerd), o pedaço curto do ID não foi reconhecido como ID |
+| Solução | Usar o nome com a tag, como aparece na coluna `IMAGE` do `docker images` (por exemplo, `docker rmi ubuntu:18.04`), ou o ID completo da coluna `ID` |
+| Lição | Para imagens, usar sempre `nome:tag`. O `:latest` na mensagem é a pista de que o Docker entendeu o argumento como nome, e não como ID |
+
+### 2026-12-15 · Imagem em uso (`U`) não pode ser removida
+
+| Campo | Registro |
+| --- | --- |
+| Data | 2026-12-15 |
+| O que eu fazia | Remover uma imagem que aparecia com `U` na coluna `EXTRA` do `docker images` |
+| Comando | `docker rmi <imagem>` |
+| Erro exato | Não registrado no momento. O Docker recusa a remoção com um erro de conflito (`conflict`) que cita o container que usa a imagem. Na próxima vez, copie o texto do terminal |
+| Causa | Um container, mesmo **parado**, depende das camadas da imagem de onde foi criado (pode voltar a rodar com `docker start`). Enquanto ele existir, a imagem fica marcada como em uso (`U`, *In Use*) e não pode ser apagada |
+| Solução | Achar o container com `docker ps -a` (coluna `IMAGE`), removê-lo com `docker rm <nome-ou-id>` e, depois, remover a imagem com `docker rmi <nome:tag>` |
+| Lição | A ordem é sempre container primeiro, imagem depois. Para testes rápidos, usar `docker run --rm`, que não deixa container parado prendendo a imagem. Explicação em [02-DOCKER-FUNDAMENTOS](02-DOCKER-FUNDAMENTOS.md#6-imagem-em-uso-e-status-de-saída) |
 
 ---
 

@@ -11,6 +11,7 @@ O que é um container, qual problema o Docker resolve e as quatro peças básica
 3. [As peças do Docker](#3-as-peças-do-docker)
 4. [O que o hello-world ensina](#4-o-que-o-hello-world-ensina)
 5. [Ciclo de vida de um container](#5-ciclo-de-vida-de-um-container)
+6. [Imagem em uso e status de saída](#6-imagem-em-uso-e-status-de-saída)
 
 ## 1. O problema que o Docker resolve
 
@@ -73,6 +74,40 @@ imagem no registry ──► imagem local ────────────�
 - `docker run` cria **e** inicia um container novo a cada execução;
 - `docker start` reinicia um container que já existe, com os dados que ele tinha;
 - `docker rm` apaga o container (e a camada de escrita dele). A imagem continua na máquina até um `docker rmi`.
+
+## 6. Imagem em uso e status de saída
+
+### A coluna EXTRA e a letra U
+
+No `docker images`, a coluna `EXTRA` traz marcas sobre cada imagem. A letra **`U`** significa ***In Use***: existe **ao menos um container**, rodando **ou parado**, criado a partir dessa imagem.
+
+```text
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+ubuntu:18.04            <id>                  ...            ...   U
+hello-world:latest      <id>                  ...            ...
+```
+
+Uma imagem marcada com `U` **não pode ser removida** com `docker rmi`, mesmo que o container esteja parado. O motivo está na relação entre os dois (seção 3): o container é uma camada de escrita **por cima** das camadas da imagem. Um container parado não roda, mas continua existindo, e pode voltar a rodar com `docker start`; para isso, ele precisa das camadas da imagem. Se a imagem fosse apagada, o container ficaria sem a base.
+
+Por isso, a ordem para limpar é sempre:
+
+1. `docker ps -a` para achar os containers que usam a imagem (coluna `IMAGE`);
+2. `docker rm` nesses containers;
+3. `docker rmi` na imagem, que já não terá o `U`.
+
+O `docker run --rm` evita o problema: o container é removido ao terminar, e a imagem não fica presa a ele.
+
+### O status Exited e o código de saída
+
+Quando o programa principal de um container termina, o container para, e o `docker ps -a` mostra o status `Exited (<código>)`. O número entre parênteses é o **código de saída** (*exit code*) do programa, a mesma convenção dos programas de terminal no Linux:
+
+| Código | Significado | Exemplo |
+| --- | --- | --- |
+| `0` | Terminou com sucesso | O `hello-world` depois de escrever a mensagem |
+| `127` | **Comando não encontrado**: o programa pedido não existe dentro do container | Um nome de programa digitado errado depois da imagem no `docker run`, ou um programa que a imagem não tem |
+| Outro valor | O programa terminou com erro; o significado depende do programa | — |
+
+Um `Exited (127)` indica, quase sempre, que o problema está no **comando** que o container tentou rodar, e não na imagem nem no Docker: confira a grafia do programa e se ele existe na imagem.
 
 > **No ASJCatalog**
 >
