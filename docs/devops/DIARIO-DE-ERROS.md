@@ -50,6 +50,30 @@ Copie o bloco abaixo para o fim da seção "Registros", do mais antigo para o ma
 | Solução | Achar o container com `docker ps -a` (coluna `IMAGE`), removê-lo com `docker rm <nome-ou-id>` e, depois, remover a imagem com `docker rmi <nome:tag>` |
 | Lição | A ordem é sempre container primeiro, imagem depois. Para testes rápidos, usar `docker run --rm`, que não deixa container parado prendendo a imagem. Explicação em [02-DOCKER-FUNDAMENTOS](02-DOCKER-FUNDAMENTOS.md#6-imagem-em-uso-e-status-de-saída) |
 
+### 2026-12-15 · `docker inspect` com o ID digitado errado: "no such object"
+
+| Campo | Registro |
+| --- | --- |
+| Data | 2026-12-15 |
+| O que eu fazia | Inspecionar um container pelo começo do ID |
+| Comando | `docker inspect 339` |
+| Erro exato | `error: no such object: 339` |
+| Causa | Erro de digitação no início do ID: o ID do container começava com `399`, e não com `339`. Nenhum objeto do Docker (container, imagem ou volume) tinha um ID ou nome começando com `339` |
+| Solução | Usar o início certo do ID (`399`) ou, melhor, o nome do container |
+| Lição | Preferir o **nome** do container (coluna `NAMES` do `docker ps -a`), que é mais fácil de ler e de digitar que o ID. Ver a [dica da tecla Tab](03-DOCKER-COMANDOS.md#10-dica-completar-com-a-tecla-tab) |
+
+### 2026-12-15 · `docker volume inspec`: "unknown command"
+
+| Campo | Registro |
+| --- | --- |
+| Data | 2026-12-15 |
+| O que eu fazia | Ver os detalhes de um volume |
+| Comando | `docker volume inspec <volume>` |
+| Erro exato | `docker: unknown command: docker volume inspec` |
+| Causa | Erro de digitação no subcomando: faltou o `t` de `inspect` |
+| Solução | Digitar o subcomando completo: `docker volume inspect <volume>` |
+| Lição | Usar a tecla **Tab** para completar comandos e nomes. No PowerShell, completar subcomandos do Docker exige carregar o autocompletar do Docker (veja a [dica da tecla Tab](03-DOCKER-COMANDOS.md#10-dica-completar-com-a-tecla-tab)) |
+
 ---
 
 [🏠 Índice DevOps](README.md)

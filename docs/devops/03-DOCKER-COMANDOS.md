@@ -18,7 +18,10 @@ Todos os exemplos rodam no **PowerShell** (veja [README, seção 5](README.md#5-
 5. [Limpeza e espaço em disco](#5-limpeza-e-espaço-em-disco)
 6. [Opções mais usadas do docker run](#6-opções-mais-usadas-do-docker-run)
 7. [Dentro do container](#7-dentro-do-container)
-8. [Cuidados](#8-cuidados)
+8. [Inspecionar containers, imagens e volumes](#8-inspecionar-containers-imagens-e-volumes)
+9. [Volumes: listar, inspecionar e remover](#9-volumes-listar-inspecionar-e-remover)
+10. [Dica: completar com a tecla Tab](#10-dica-completar-com-a-tecla-tab)
+11. [Cuidados](#11-cuidados)
 
 ## 1. Instalação e informações
 
@@ -107,8 +110,9 @@ Sem o `-ai`, o `docker start` inicia o container em segundo plano e devolve o te
 | Comando | O que faz | Exemplo | Quando usar |
 | --- | --- | --- | --- |
 | `docker system df` | Mostra quanto espaço imagens, containers, volumes e cache de build ocupam, e quanto pode ser liberado (`RECLAIMABLE`) | `docker system df` | Antes de limpar, para saber o que ocupa espaço |
-| `docker system prune` | Remove **containers parados**, redes sem uso, imagens sem nome (*dangling*) e o cache de build. Pede confirmação | `docker system prune` | Faxina geral. Leia a [seção 8](#8-cuidados) antes |
-| `docker image prune -a` | Remove **todas** as imagens que nenhum container usa (nem parado), e não só as sem nome. Pede confirmação. Sem o `-a`, remove só as imagens sem nome | `docker image prune -a` | Liberar o espaço das imagens antigas de uma vez. Leia a [seção 8](#8-cuidados) antes |
+| `docker system prune` | Remove **containers parados**, redes sem uso, imagens sem nome (*dangling*) e o cache de build. Pede confirmação | `docker system prune` | Faxina geral. Leia a [seção 11](#11-cuidados) antes |
+| `docker image prune -a` | Remove **todas** as imagens que nenhum container usa (nem parado), e não só as sem nome. Pede confirmação. Sem o `-a`, remove só as imagens sem nome | `docker image prune -a` | Liberar o espaço das imagens antigas de uma vez. Leia a [seção 11](#11-cuidados) antes |
+| `docker volume prune` | Remove os volumes **anônimos** que nenhum container usa. Com `-a`, também os volumes **com nome** sem uso (veja a [seção 9](#9-volumes-listar-inspecionar-e-remover)) | `docker volume prune` | Recuperar o espaço de volumes abandonados. Leia a [seção 11](#11-cuidados) antes |
 
 ## 6. Opções mais usadas do docker run
 
@@ -161,13 +165,77 @@ Depois de sair com `Ctrl+P` `Ctrl+Q`, o container continua ligado até alguém p
 
 A sequência `Ctrl+P` `Ctrl+Q` só funciona em containers iniciados com `-it`. Em alguns terminais, o `Ctrl+P` é capturado pelo próprio programa antes de chegar ao Docker: no terminal integrado do VS Code, por exemplo, ele pode abrir a busca de arquivos. Se isso acontecer, a alternativa é usar o PowerShell fora do VS Code (ou o Windows Terminal).
 
-## 8. Cuidados
+## 8. Inspecionar containers, imagens e volumes
+
+O `docker inspect` mostra **todos os detalhes** de um objeto do Docker, em formato JSON (texto estruturado em chaves e valores). Aceita o **nome** ou o **ID**, e funciona com containers, imagens e volumes:
+
+| Comando | O que faz | Exemplo | Quando usar |
+| --- | --- | --- | --- |
+| `docker inspect <container>` | Mostra a configuração e o estado completos de um container | `docker inspect fervent_zhukovsky` | Entender por que um container parou, onde estão os dados dele, que comando ele roda |
+| `docker inspect --format '{{.State.Status}}' <container>` | Mostra só um campo: o estado do container (`running`, `exited`...) | `docker inspect --format '{{.State.Status}}' rabbitmq` | Conferir o estado sem ler o JSON inteiro |
+| `docker inspect --format '{{.State.ExitCode}}' <container>` | Mostra só o código de saída do container | `docker inspect --format '{{.State.ExitCode}}' fervent_zhukovsky` | Saber como o programa principal terminou (veja [02-DOCKER-FUNDAMENTOS](02-DOCKER-FUNDAMENTOS.md#o-status-exited-e-o-código-de-saída)) |
+| `docker inspect <imagem>` | Mostra os detalhes de uma imagem: camadas, comando padrão (`Cmd`), pasta de trabalho, volumes declarados | `docker inspect devops-tools:1.0` | Saber como uma imagem foi montada sem ler o Dockerfile |
+| `docker volume inspect <volume>` | Mostra os detalhes de um volume (veja a [seção 9](#9-volumes-listar-inspecionar-e-remover)) | `docker volume inspect <volume>` | Saber onde o volume fica e quando foi criado |
+
+Campos mais úteis no `docker inspect` de um **container**:
+
+| Campo | O que mostra |
+| --- | --- |
+| `State` | O estado: se está rodando (`Status`, `Running`), o código de saída (`ExitCode`) e quando começou e terminou (`StartedAt`, `FinishedAt`) |
+| `Config` | A configuração usada na criação: a imagem (`Image`), o comando (`Cmd`), as variáveis de ambiente (`Env`) e a pasta de trabalho (`WorkingDir`) |
+| `Mounts` | As pastas ligadas ao container: o tipo (`volume` ou `bind`), a origem (`Source`) e o destino dentro do container (`Destination`) |
+| `NetworkSettings` | A rede: o endereço IP do container e as portas publicadas (`Ports`) |
+
+No `--format`, cada `.` entra num nível do JSON: `{{.State.Status}}` lê o campo `Status` dentro de `State`. No PowerShell, mantenha as **aspas simples** em volta do formato.
+
+## 9. Volumes: listar, inspecionar e remover
+
+| Comando | O que faz | Exemplo | Quando usar |
+| --- | --- | --- | --- |
+| `docker volume ls` | Lista os volumes da máquina. Volumes anônimos aparecem com um nome de 64 caracteres gerado pelo Docker | `docker volume ls` | Ver quais volumes existem |
+| `docker volume ls -f dangling=true` | Lista só os volumes **sem uso**: os que nenhum container (nem parado) usa. O `-f` (*filter*) aplica um filtro | `docker volume ls -f dangling=true` | Encontrar volumes abandonados antes de limpar |
+| `docker volume inspect <volume>` | Mostra os detalhes de um volume. O campo `Mountpoint` é o caminho **dentro da máquina Linux do Docker** (`/var/lib/docker/volumes/<nome>/_data`), e não um caminho do Windows | `docker volume inspect <volume>` | Saber onde o volume fica, o driver e quando foi criado |
+| `docker volume rm <volume>` | Remove **um volume específico**. Só funciona se **nenhum container**, nem parado, estiver usando o volume | `docker volume rm <volume>` | Apagar um volume que você sabe que não serve mais. Para apagar o volume de um container, remova o container antes, ou use `docker rm -v` |
+| `docker volume prune` | Remove os volumes **anônimos** sem uso. Pede confirmação e mostra o espaço liberado (`Total reclaimed space`) | `docker volume prune` | Limpar os volumes anônimos que ficaram para trás |
+| `docker volume prune -a` | Remove **todos** os volumes sem uso, **inclusive os com nome** | `docker volume prune -a` | Faxina completa, só depois de conferir a lista com `docker volume ls -f dangling=true` |
+| `docker rm -v <container>` | Remove o container **junto com os volumes anônimos** dele. Volumes **com nome** não são apagados | `docker rm -v <container>` | Remover um container sem deixar volumes anônimos abandonados |
+
+O filtro `dangling=true` mostra os volumes sem uso **com nome e anônimos**, mas o `docker volume prune` sem `-a` só apaga os **anônimos**. Por isso, um volume com nome pode aparecer na lista e continuar lá depois do `prune`.
+
+Qual comando usar para remover volumes:
+
+| Comando | O que remove | Quando usar |
+| --- | --- | --- |
+| `docker rm -v <container>` | O container e os volumes **anônimos** dele | Na hora de remover um container cujos dados não interessam mais. Evita deixar volumes abandonados |
+| `docker volume rm <volume>` | **Um** volume, com ou sem nome, escolhido por você | Quando você sabe exatamente qual volume apagar e nenhum container o usa |
+| `docker volume prune` | **Todos** os volumes **anônimos** sem uso (com `-a`, também os com nome) | Para limpar de uma vez os volumes que ficaram para trás de containers já removidos |
+
+Por que existem volumes anônimos e como ver o conteúdo de um volume: [06-DOCKER-VOLUMES](06-DOCKER-VOLUMES.md#volumes-anônimos-e-dangling).
+
+## 10. Dica: completar com a tecla Tab
+
+Nomes de containers, IDs e nomes de volumes anônimos são longos, e um erro de digitação dá erros como `no such object` ou `unknown command` (veja o [diário de erros](DIARIO-DE-ERROS.md)). A tecla **Tab** completa o que você começou a digitar:
+
+- **dentro do container** (bash): completa nomes de comandos e de arquivos e pastas;
+- **no PowerShell**: por padrão, completa só nomes de **arquivos e pastas**. Para completar também subcomandos do Docker (`inspect`, `volume`...) e nomes de containers, é preciso carregar o autocompletar do Docker. Para a sessão atual:
+
+  ```powershell
+  docker completion powershell | Out-String | Invoke-Expression
+  ```
+
+  Para que ele valha em toda sessão nova, o mesmo comando vai para o **perfil** do PowerShell (o arquivo indicado pela variável `$PROFILE`), como explica o `docker completion powershell --help`.
+
+Enquanto o autocompletar não estiver ativo, copie o nome do container da coluna `NAMES` do `docker ps -a`, em vez de digitar o ID.
+
+## 11. Cuidados
 
 - **`docker system prune` apaga containers parados.** Um container parado pode ter dados que você ainda quer (por exemplo, um banco de testes criado sem volume). Antes de rodar, confira com `docker ps -a`. O `prune` simples **não** remove volumes; com `--volumes`, remove também os volumes sem uso, e os dados de bancos podem ser perdidos.
 - **`docker image prune -a` apaga todas as imagens sem container.** Qualquer imagem que nenhum container use, mesmo uma que você baixou de propósito e ainda vai usar, é removida e terá de ser baixada de novo (o que custa tempo e consome o limite de downloads do Docker Hub). Antes de rodar, confira com `docker images`: só as imagens com `U` na coluna `EXTRA` ficam.
 - **`docker run` sempre cria um container novo.** Para voltar a um container que já existe, use `docker start`. Rodar `docker run` de novo com o mesmo `--name` dá erro de nome em uso.
 - **`docker rmi` não apaga imagem em uso.** Remova antes os containers que usam a imagem (`docker ps -a` mostra a coluna `IMAGE`). Veja o [diário de erros](DIARIO-DE-ERROS.md).
 - **Para remover uma imagem, prefira `nome:tag`.** Um pedaço curto do ID pode ser lido como nome de imagem e dar `No such image` (veja o [diário de erros](DIARIO-DE-ERROS.md)).
+- **`docker volume prune -a` e `docker system prune --volumes` apagam dados.** Um volume sem uso pode guardar os dados de um banco cujo container foi removido de propósito para ser recriado. Antes de limpar volumes, liste com `docker volume ls -f dangling=true` e confira com `docker volume inspect`.
+- **`docker rm` sem `-v` deixa volumes anônimos para trás.** Eles continuam ocupando espaço até um `docker volume prune`.
 
 > **No ASJCatalog**
 >
