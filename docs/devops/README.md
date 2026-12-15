@@ -42,8 +42,8 @@ A ordem da tabela é a ordem de estudo. Situação: **concluído** (conteúdo co
 | [02-DOCKER-FUNDAMENTOS](02-DOCKER-FUNDAMENTOS.md) | O que são containers, imagem, container, registry, cliente e daemon. | Em andamento |
 | [03-DOCKER-COMANDOS](03-DOCKER-COMANDOS.md) | Catálogo dos comandos mais usados, em tabela. Cresce a cada estudo. | Em andamento |
 | [04-DOCKER-CONTAINER-POSTGRES](04-DOCKER-CONTAINER-POSTGRES.md) | Como criar um container do PostgreSQL, parte por parte, e como ler as tags de uma imagem. | Em andamento |
-| [05-DOCKERFILE](05-DOCKERFILE.md) | O que é o Dockerfile, as instruções mais usadas e exemplos, do mais simples ao de uma aplicação Java. | Planejado |
-| [06-DOCKER-VOLUMES](06-DOCKER-VOLUMES.md) | Volumes: listar, inspecionar, remover e por que um banco precisa de volume. | Planejado |
+| [05-DOCKERFILE](05-DOCKERFILE.md) | O que é o Dockerfile, as instruções mais usadas e exemplos, do mais simples ao de uma aplicação Java. | Em andamento |
+| [06-DOCKER-VOLUMES](06-DOCKER-VOLUMES.md) | Volumes: listar, inspecionar, remover e por que um banco precisa de volume. | Em andamento |
 | [07-DOCKER-HUB](07-DOCKER-HUB.md) | Registry, tags, login com token de acesso, push e pull. | Planejado |
 | [08-DOCKER-COMPOSE](08-DOCKER-COMPOSE.md) | Vários containers descritos num arquivo: aplicação e banco juntos. | Planejado |
 | [09-AWS-CONTA-E-CUSTOS](09-AWS-CONTA-E-CUSTOS.md) | Segurança da conta, nível gratuito, alertas de gasto e remoção dos recursos. | Planejado |

@@ -108,7 +108,7 @@ Depois da mudança, os comandos não mudam: o Docker continua guardando os dados
 | Docker Engine e CLI | 29.10.1 |
 | Docker Compose | v5.8.1 |
 | Backend | WSL 2, só com a distribuição interna `docker-desktop` (sem Ubuntu instalado) |
-| Local dos dados | `E:\Docker\DockerDesktopWSL` (Disk image location) |
+| Local dos dados | Uma pasta em outra partição, por exemplo `E:\Docker` (Disk image location) |
 | Projetos | Partição `D:` |
 | Conferência | `docker run hello-world` funcionou |
 
