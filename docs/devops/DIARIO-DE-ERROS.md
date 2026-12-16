@@ -74,6 +74,18 @@ Copie o bloco abaixo para o fim da seção "Registros", do mais antigo para o ma
 | Solução | Digitar o subcomando completo: `docker volume inspect <volume>` |
 | Lição | Usar a tecla **Tab** para completar comandos e nomes. No PowerShell, completar subcomandos do Docker exige carregar o autocompletar do Docker (veja a [dica da tecla Tab](03-DOCKER-COMANDOS.md#10-dica-completar-com-a-tecla-tab)) |
 
+### 2026-12-15 · `docker push` com nome diferente do `docker tag`: "tag does not exist"
+
+| Campo | Registro |
+| --- | --- |
+| Data | 2026-12-15 |
+| O que eu fazia | Publicar a imagem de ferramentas no Docker Hub |
+| Comando | `docker push albertinesilva/devops-tools:1.0` |
+| Erro exato | `tag does not exist: albertinesilva/devops-tools:1.0` |
+| Causa | O `docker tag` tinha sido feito com outro usuário (`albertsilva/devops-tools:1.0`). O nome do `push` não existia na máquina, porque o `push` procura a imagem **pelo nome exato** |
+| Solução | Criar o nome com o usuário correto, `docker tag devops-tools:1.0 albertinesilva/devops-tools:1.0`, e remover o nome errado com `docker rmi albertsilva/devops-tools:1.0`. Esse `rmi` remove **só o nome**: a resposta é `Untagged`, e a imagem continua existindo com os outros nomes |
+| Lição | O nome no `docker push` precisa ser **exatamente igual** ao criado no `docker tag`, a começar pelo usuário do Docker Hub. Antes do `push`, conferir o nome no `docker images`. Explicação em [07-DOCKER-HUB](07-DOCKER-HUB.md#4-docker-tag-dar-o-nome-de-publicação) |
+
 ---
 
 [🏠 Índice DevOps](README.md)

@@ -43,8 +43,11 @@ Como ler o `docker version`:
 | --- | --- | --- | --- |
 | `docker images` | Lista as imagens que estão na máquina. Nesta instalação, as colunas são `IMAGE` (`nome:tag`), `ID`, `DISK USAGE`, `CONTENT SIZE` e `EXTRA` (a letra `U` indica imagem em uso, veja [02-DOCKER-FUNDAMENTOS](02-DOCKER-FUNDAMENTOS.md#6-imagem-em-uso-e-status-de-saída)) | `docker images` | Ver o que já foi baixado ou construído e o que está em uso |
 | `docker build -t nome:tag .` | Constrói uma imagem a partir do `Dockerfile` da pasta atual. O `-t` dá o nome e a tag; o ponto no final é o *build context*, a pasta enviada ao Docker (veja [05-DOCKERFILE](05-DOCKERFILE.md#2-build-da-receita-à-imagem)) | `docker build -t devops-tools:1.0 .` | Criar a sua própria imagem. Execute na pasta onde está o `Dockerfile` e não esqueça o ponto |
-| `docker pull` | Baixa uma imagem do registry sem criar container | `docker pull postgres:15-alpine` | Deixar a imagem pronta antes de usá-la |
-| `docker rmi` | Remove uma ou mais imagens da máquina. Aceita várias imagens no mesmo comando, separadas por espaço | `docker rmi hello-world ubuntu:18.04` | Liberar espaço. Falha se algum container, mesmo parado, usar a imagem: remova o container antes |
+| `docker tag` | Dá **mais um nome** a uma imagem que já existe, sem copiá-la: as duas linhas do `docker images` ficam com o mesmo ID | `docker tag devops-tools:1.0 albertinesilva/devops-tools:1.0` | Dar à imagem o nome de publicação, que começa com o usuário do Docker Hub (veja [07-DOCKER-HUB](07-DOCKER-HUB.md#4-docker-tag-dar-o-nome-de-publicação)) |
+| `docker login` | Faz login num registry. Sem registry no comando, usa o Docker Hub; se já houver credenciais salvas, reutiliza-as | `docker login docker.io` | Antes do primeiro `push`. Use um **token de acesso pessoal**, e não a senha da conta (veja [07-DOCKER-HUB](07-DOCKER-HUB.md#5-login-com-token-de-acesso)) |
+| `docker push` | Envia (publica) uma imagem para o registry indicado no nome dela. Só envia as camadas que o registry ainda não tem | `docker push albertinesilva/devops-tools:1.0` | Publicar uma imagem. O nome precisa ser **exatamente** o criado no `docker tag` |
+| `docker pull` | Baixa uma imagem do registry sem criar container | `docker pull albertinesilva/devops-tools:1.0` | Deixar a imagem pronta antes de usá-la, ou baixar uma versão nova publicada com a mesma tag |
+| `docker rmi` | Remove uma ou mais imagens da máquina. Aceita várias imagens no mesmo comando, separadas por espaço. Se a imagem tiver outros nomes, remove **só o nome** informado (resposta `Untagged`) | `docker rmi hello-world ubuntu:18.04` | Liberar espaço ou tirar um nome errado. Falha se algum container, mesmo parado, usar a imagem: remova o container antes |
 
 ## 3. Containers: criar e executar
 
@@ -53,6 +56,7 @@ Como ler o `docker version`:
 | `docker run` | Cria **e** inicia um container novo a partir de uma imagem. Se a imagem não existir na máquina, baixa antes | `docker run hello-world` | Rodar algo pela primeira vez. Cada execução cria um container **novo** |
 | `docker run --rm` | Igual ao `run`, mas remove o container quando ele termina | `docker run --rm hello-world` | Testes rápidos e programas que rodam e terminam, para não acumular containers parados |
 | `docker run -it --rm` | Cria um container **interativo**: o seu terminal passa a ser o terminal do programa que roda dentro dele. Ao sair, o container é removido | `docker run -it --rm ubuntu:18.04 bash` | Explorar uma imagem por dentro, testar comandos Linux ou depurar |
+| `docker run <imagem> <comando>` | Cria um container que roda o **comando informado no fim**, no lugar do `CMD` do Dockerfile | `docker run --rm albertinesilva/devops-tools:1.0 aws --version` | Rodar um único comando numa imagem, sem abrir o terminal dela. O container termina quando o comando termina |
 | `docker run -v` | Cria um container com uma **pasta do Windows** ligada a uma pasta do container (*bind mount*): o que um lado grava, o outro vê | `docker run -it --rm -v ${PWD}:/work devops-tools:1.0` | Usar dentro do container arquivos da sua máquina, ou guardar na sua máquina o que o container produz |
 | `docker start` | Inicia um container que já existe e está parado | `docker start asjcatalog-pg15` | Voltar a usar um container, com os dados que ele já tinha |
 | `docker start -ai` | Inicia um container parado **e liga o seu terminal a ele**, como no `run -it` | `docker start -ai <container>` | Voltar a um container interativo (criado com `-it` e sem `--rm`) com os arquivos que ele já tinha |
@@ -116,7 +120,7 @@ Sem o `-ai`, o `docker start` inicia o container em segundo plano e devolve o te
 
 ## 6. Opções mais usadas do docker run
 
-As opções vêm **antes** do nome da imagem: `docker run [opções] <imagem> [comando]`. O que vier depois da imagem é o comando executado dentro do container.
+As opções vêm **antes** do nome da imagem: `docker run [opções] <imagem> [comando]`. O que vier depois da imagem é o comando executado dentro do container, e ele **substitui o `CMD`** do Dockerfile: `docker run --rm albertinesilva/devops-tools:1.0 aws --version` roda o `aws --version` em vez do `bash`. Sem comando no fim, vale o `CMD` da imagem.
 
 | Opção | O que faz | Exemplo |
 | --- | --- | --- |
@@ -239,7 +243,7 @@ Enquanto o autocompletar não estiver ativo, copie o nome do container da coluna
 
 > **No ASJCatalog**
 >
-> Os nomes de container dos exemplos (`asjcatalog-pg15`) seguem o padrão `asjcatalog-<serviço>`, que será usado em todo o capítulo. O `docker build` já foi praticado com a imagem de ferramentas, fora do projeto; a imagem da API do ASJCatalog será construída na etapa do Dockerfile do projeto. Os comandos de publicação (`docker tag` e `docker push`) entram aqui quando forem estudados, em [07-DOCKER-HUB](07-DOCKER-HUB.md).
+> Os nomes de container dos exemplos (`asjcatalog-pg15`) seguem o padrão `asjcatalog-<serviço>`, que será usado em todo o capítulo. O `docker build` já foi praticado com a imagem de ferramentas, fora do projeto; a imagem da API do ASJCatalog será construída na etapa do Dockerfile do projeto. Os comandos de publicação (`docker tag`, `docker login`, `docker push` e `docker pull`) já foram praticados com a imagem `albertinesilva/devops-tools:1.0` (veja [07-DOCKER-HUB](07-DOCKER-HUB.md)); a imagem da API seguirá o mesmo caminho.
 
 ---
 

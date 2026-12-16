@@ -44,7 +44,7 @@ A ordem da tabela é a ordem de estudo. Situação: **concluído** (conteúdo co
 | [04-DOCKER-CONTAINER-POSTGRES](04-DOCKER-CONTAINER-POSTGRES.md) | Como criar um container do PostgreSQL, parte por parte, e como ler as tags de uma imagem. | Em andamento |
 | [05-DOCKERFILE](05-DOCKERFILE.md) | O que é o Dockerfile, as instruções mais usadas e exemplos, do mais simples ao de uma aplicação Java. | Em andamento |
 | [06-DOCKER-VOLUMES](06-DOCKER-VOLUMES.md) | Volumes: listar, inspecionar, remover e por que um banco precisa de volume. | Em andamento |
-| [07-DOCKER-HUB](07-DOCKER-HUB.md) | Registry, tags, login com token de acesso, push e pull. | Planejado |
+| [07-DOCKER-HUB](07-DOCKER-HUB.md) | Registry, tags, login com token de acesso, push e pull. | Em andamento |
 | [08-DOCKER-COMPOSE](08-DOCKER-COMPOSE.md) | Vários containers descritos num arquivo: aplicação e banco juntos. | Planejado |
 | [09-AWS-CONTA-E-CUSTOS](09-AWS-CONTA-E-CUSTOS.md) | Segurança da conta, nível gratuito, alertas de gasto e remoção dos recursos. | Planejado |
 | [10-AWS-DEPLOY-MANUAL](10-AWS-DEPLOY-MANUAL.md) | Implantação manual com EC2 e RDS e conexão remota. | Planejado |
