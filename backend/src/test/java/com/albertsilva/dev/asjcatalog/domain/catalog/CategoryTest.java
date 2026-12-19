@@ -41,14 +41,6 @@ class CategoryTest {
 
   /**
    * Testes de {@code Category.prePersist}.
-   *
-   * <p>
-   * <b>Cenários pendentes:</b>
-   * </p>
-   * <ul>
-   * <li>{@code updatedAt} na criação: o {@code prePersist} preenche só o
-   * {@code createdAt}, e a categoria nasce sem {@code updatedAt} (#7).</li>
-   * </ul>
    */
   @Nested
   @DisplayName("PrePersist Operations")
@@ -68,6 +60,20 @@ class CategoryTest {
 
       // Assert
       assertThat(category.getCreatedAt()).isBetween(before, after);
+    }
+
+    @Test
+    @DisplayName("prePersist should set updatedAt equal to createdAt")
+    void prePersistShouldSetUpdatedAtEqualToCreatedAt() {
+
+      // Arrange
+      Category category = CategoryFactory.createCategory();
+
+      // Act
+      category.prePersist();
+
+      // Assert
+      assertThat(category.getUpdatedAt()).isEqualTo(category.getCreatedAt());
     }
   }
 
