@@ -117,9 +117,8 @@ public class Category implements Serializable {
    * Data da última atualização do registro.
    *
    * <p>
-   * Atualizada pelo callback {@link #preUpdate()} quando uma alteração é
-   * sincronizada com o banco. Não é preenchida na criação: permanece
-   * {@code null} até a primeira atualização.
+   * Preenchida pelo callback {@link #prePersist()} na criação e atualizada pelo
+   * {@link #preUpdate()} a cada alteração sincronizada com o banco.
    * </p>
    */
   @Column(columnDefinition = "TIMESTAMP WITHOUT TIME ZONE")
@@ -262,13 +261,16 @@ public class Category implements Serializable {
    * Método executado automaticamente antes da persistência da entidade.
    *
    * <p>
-   * Responsável por definir a data de criação ({@code createdAt}); a data de
-   * atualização ({@code updatedAt}) não é definida neste momento.
+   * Responsável por definir a data de criação ({@code createdAt}) e a data de
+   * atualização ({@code updatedAt}) com o mesmo instante.
    * </p>
    */
   @PrePersist
   public void prePersist() {
-    createdAt = Instant.now();
+    Instant now = Instant.now();
+
+    createdAt = now;
+    updatedAt = now;
   }
 
   /**

@@ -108,7 +108,7 @@ Tabela `tb_category`. Representa uma categoria do catálogo.
 | `description` | Até 255 caracteres |
 | `active` | Indica se a categoria está ativa |
 | `createdAt` | Preenchido em `@PrePersist`, antes da primeira gravação |
-| `updatedAt` | Preenchido em `@PreUpdate`, a cada atualização |
+| `updatedAt` | Preenchido em `@PrePersist` (igual a `createdAt`) e em `@PreUpdate` |
 | `products` | Lado inverso do relacionamento com `Product` |
 
 `@PrePersist` e `@PreUpdate` são **callbacks do JPA**: métodos que o Hibernate chama automaticamente antes de inserir ou de atualizar a linha.
@@ -222,7 +222,6 @@ O construtor recebe um `EmailRegisterRequest` e define `status = PENDING` e `cre
 - **O status do e-mail nunca muda.** Todo registro é gravado como `PENDING`; nenhum código atribui `SENT` ou `ERROR`.
 - **Só envios bem-sucedidos são registrados.** O `EmailService` grava o registro depois de enviar; quando o envio falha, nada é gravado em `tb_email`.
 - **O registro de e-mail guarda pouco.** `content` recebe só o assunto, e `sender` é gravado como `asjcatalog@gmail.com`, enquanto o cabeçalho do e-mail usa `nao-responder@asjcatalog.com.br`.
-- **Datas diferentes na criação.** `Product` preenche `createdAt` e `updatedAt` ao ser criado; `Category` preenche só `createdAt`, e seu `updatedAt` fica nulo até a primeira atualização.
 - **Igualdade por id.** `equals` e `hashCode` das entidades comparam só o `id`. Duas instâncias ainda não salvas (com `id` nulo) são consideradas iguais, e o `hashCode` muda quando o banco atribui o `id`. Registrada na [#51](https://github.com/Albertinesilva/backend-engineering-journey-java-springboot/issues/51).
 
 ---
